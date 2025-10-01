@@ -7,8 +7,9 @@ pub fn build(b: *std.Build) void {
     const dep_opt = .{ .target = target, .optimize = optimize };
     const vii_module = b.dependency("vii", dep_opt).module("vii");
     const clap_module = b.dependency("clap", dep_opt).module("clap");
+    const zlir_cf_module = b.dependency("coldfusion_zlir", dep_opt).module("coldfusion_zlir");
 
-    const zlir_module = b.addModule("zlir", .{ .root_source_file = b.path("src/zlir.zig"), .target = target, .imports = &.{.{ .name = "vii", .module = vii_module }} });
+    const zlir_module = b.addModule("zlir", .{ .root_source_file = b.path("src/zlir.zig"), .target = target, .imports = &.{ .{ .name = "vii", .module = vii_module }, .{ .name = "cf", .module = zlir_cf_module } } });
 
     const exe = b.addExecutable(.{
         .name = "zlir",

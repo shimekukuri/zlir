@@ -1,4 +1,5 @@
 const std = @import("std");
+const cf = @import("cf");
 
 pub fn bufferedPrint() !void {
     // Stdout is for the actual output of your application, for example if you

@@ -1,12 +1,22 @@
 const std = @import("std");
 const zlir = @import("zlir");
-const clap = @import("clap");
 
 const vii = @import("vii");
 const vio = vii.io;
 
 const builtin = @import("builtin");
 const native_os = builtin.target.os.tag;
+
+const constants = @import("constants.zig");
+const constEnums = constants.enums;
+const SourceLanguage = constEnums.SourceLanguage;
+
+const clap = @import("clap");
+const parseParamsComptime = clap.parseParamsComptime;
+const Diagnostic = clap.Diagnostic;
+const parsers = clap.parsers;
+const parse = clap.parse;
+const Help = clap.Help;
 
 var debug_allocator: std.heap.DebugAllocator(.{}) = .init;
 
@@ -22,15 +32,14 @@ pub fn main() !void {
         _ = debug_allocator.deinit();
     };
 
-    const params = comptime clap.parseParamsComptime(
+    const params = comptime parseParamsComptime(
         \\-s, --source <STRING>     Source File path
         \\-l, --sourcelanguage <SOURCELANG>   Source Language
     );
 
-    const SourceLanguage = enum { Coldfusion };
-    const parsers = comptime .{ .STRING = clap.parsers.string, .SOURCELANG = clap.parsers.enumeration(SourceLanguage) };
-    var diag = clap.Diagnostic{};
-    var res = clap.parse(clap.Help, &params, parsers, .{ .diagnostic = &diag, .allocator = gpa, .assignment_separators = "=" }) catch |err| {
+    const parsersStruct = comptime .{ .STRING = parsers.string, .SOURCELANG = parsers.enumeration(SourceLanguage) };
+    var diag = Diagnostic{};
+    var res = parse(Help, &params, parsersStruct, .{ .diagnostic = &diag, .allocator = gpa, .assignment_separators = "=" }) catch |err| {
         try diag.reportToFile(.stderr(), err);
         return err;
     };
@@ -41,7 +50,7 @@ pub fn main() !void {
     }
 
     if (res.args.sourcelanguage) |x| {
-        if (x == SourceLanguage.Coldfusion) {
+        if (x == SourceLanguage.ColdFusion) {
             std.debug.print("worked", .{});
         }
     }
